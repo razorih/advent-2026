@@ -6,7 +6,7 @@ fn parse(input: &str) -> Vec<usize> {
     input.lines().filter_map(|line| line.parse().ok()).collect()
 }
 
-fn silver(nums: &[usize]) -> usize {
+fn solve<const GOLD: bool>(nums: &[usize]) -> usize {
     // track freqs in a map
     let mut counter: HashMap<usize, usize> = HashMap::new();
     for &num in nums {
@@ -17,14 +17,21 @@ fn silver(nums: &[usize]) -> usize {
     let mut sorted: Vec<_> = counter.into_iter().collect();
     sorted.sort_unstable_by_key(|(_, freq)| *freq);
 
-    sorted.into_iter().map(|(id, _)| id).rev().take(3).product()
+    if GOLD {
+        // smallest 3
+        sorted.into_iter().map(|(id, _)| id).take(3).product()
+    } else {
+        // largest 3
+        sorted.into_iter().map(|(id, _)| id).rev().take(3).product()
+    }
 }
 
 fn main() -> io::Result<()> {
     let input = read_input_from_env()?;
     let nums = parse(&input);
 
-    println!("silver: {}", silver(&nums));
+    println!("silver: {}", solve::<false>(&nums));
+    println!("gold: {}", solve::<true>(&nums));
 
     Ok(())
 }
