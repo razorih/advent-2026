@@ -1,5 +1,8 @@
 use std::{io, path::Path};
 
+mod grid;
+pub use grid::Grid;
+
 /// Reads puzzle input from environment.
 pub fn read_input_from_env() -> io::Result<String> {
     let mut args = std::env::args();
