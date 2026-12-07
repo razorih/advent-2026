@@ -6,3 +6,6 @@ autobins = true
 
 [lib]
 path = "src/lib.rs"
+
+[dependencies]
+itertools = "0.15.0"
