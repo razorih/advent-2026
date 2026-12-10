@@ -86,6 +86,14 @@ impl<T: Copy> Grid<T> {
         })
     }
 
+    pub fn iter_indexed_mut(&mut self) -> impl Iterator<Item = ((usize, usize), &mut T)> {
+        let width = self.width();
+        self.content.iter_mut().enumerate().map(move |(i, c)| {
+            let pos = (i % width, i / width);
+            (pos, c)
+        })
+    }
+
     /// Find position of one item by some predicate.
     ///
     /// Useful for finding starting positions etc..
