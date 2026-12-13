@@ -1,6 +1,9 @@
 #![allow(dead_code)]
 
-use std::fmt::Display;
+use std::{
+    fmt::Display,
+    ops::{Bound, RangeBounds},
+};
 
 #[derive(Debug, Clone)]
 pub struct Grid<T> {
@@ -172,6 +175,53 @@ impl<T: Copy> Grid<T> {
             width: self.height,
             height: self.width,
         }
+    }
+
+    /// Extract a subgrid by index range from this grid.
+    ///
+    /// Accepts built-in range types like `..`, `a..b`, etc.
+    ///
+    /// `Grid::clone_subgrid(.., ..)` is equivalent to `.clone()`
+    ///
+    /// Panics if `cols` or `rows` is out of grid bounds.
+    pub fn clone_subgrid(
+        &self,
+        cols: impl RangeBounds<usize>,
+        rows: impl RangeBounds<usize>,
+    ) -> Grid<T> {
+        // calculate new grid width and height
+        let start_col: usize = match cols.start_bound() {
+            Bound::Included(start) => *start,
+            Bound::Excluded(start) => *start + 1,
+            Bound::Unbounded => 0,
+        };
+        let end_col: usize = match cols.end_bound() {
+            Bound::Included(end) => *end + 1,
+            Bound::Excluded(end) => *end,
+            Bound::Unbounded => self.width(),
+        };
+        let start_row: usize = match rows.start_bound() {
+            Bound::Included(start) => *start,
+            Bound::Excluded(start) => *start + 1,
+            Bound::Unbounded => 0,
+        };
+        let end_row: usize = match rows.end_bound() {
+            Bound::Included(end) => *end + 1,
+            Bound::Excluded(end) => *end,
+            Bound::Unbounded => self.height(),
+        };
+        let width = end_col.checked_sub(start_col).expect("invalid new width");
+        let height = end_row.checked_sub(start_row).expect("invalid new height");
+
+        let mut content: Vec<T> = Vec::with_capacity(width * height);
+        // TODO: could be smarter (extract row slices and extend)
+        for ((col, row), &item) in self.iter_indexed() {
+            if cols.contains(&col) && rows.contains(&row) {
+                content.push(item);
+            }
+        }
+
+        Self::from_vec_and_dimensions(content, width, height)
     }
 }
 
